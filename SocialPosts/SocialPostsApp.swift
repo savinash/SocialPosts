@@ -11,7 +11,7 @@ import SwiftUI
 struct SocialPostsApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(viewModel: PostViewModel(postService: PostService()))
         }
     }
 }
