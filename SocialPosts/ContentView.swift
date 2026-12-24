@@ -30,5 +30,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView(viewModel: PostViewModel(postService: PostService()))
+    ContentView(viewModel: PostViewModel(postService: MockPostService()))
 }
