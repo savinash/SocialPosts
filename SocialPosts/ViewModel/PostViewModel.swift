@@ -15,6 +15,7 @@ class PostViewModel {
 
     init(postService: any PostServiceProtocol, post: Post? = nil) {
         self.postService = postService
+        self.post = post
     }
     
     func loadPost() {
