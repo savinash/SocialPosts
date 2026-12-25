@@ -28,7 +28,25 @@ struct ContentView: View {
         }
     }
 }
+add 
+#if DEBUG
+private struct PreviewPostService: PostServiceProtocol {
+
+    func fetchPost() -> Post {
+        Post(
+            id: 1,
+            title: "Preview Title",
+            body: "Preview Body"
+        )
+    }
+}
 
 #Preview {
-    ContentView(viewModel: PostViewModel(postService: MockPostService()))
+    ContentView(
+        viewModel: PostViewModel(
+            postService: PreviewPostService()
+        )
+    )
 }
+
+#endif
