@@ -8,5 +8,5 @@
 import Foundation
 
 protocol PostServiceProtocol {
-    func fetchPost() -> Post
+    func fetchPosts() async throws -> [Post]
 }
