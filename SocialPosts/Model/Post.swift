@@ -7,8 +7,23 @@
 
 import Foundation
 
-struct Post: Codable, Identifiable {
+struct Post: Codable, Identifiable, Equatable { // Equatable - See description below
     var id: Int
     var title: String
     var body: String
 }
+
+// Assert
+// #expect(viewModel.post == expectedPost)
+
+/**
+ 
+ 4. Simplify comparison using Equatable
+ Instead of comparing every property individually, make your Post model conform to Equatable.
+ struct Post: Codable, Identifiable, Equatable {
+
+     var id: Int
+     var title: String
+     var body: String
+ }
+ */

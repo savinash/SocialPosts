@@ -16,19 +16,35 @@ struct ContentView: View {
     }
     
     var body: some View {
-        Form {
-            if let post = viewModel.post {
-                Text("ID: \(post.id)")
-                Text("Title: \(post.title)")
-                Text("Body: \(post.body)")
+        List(viewModel.posts) { post in
+            VStack(alignment: .leading, spacing: 8) {
+                Text(post.title)
+                    .font(.headline)
+                Text(post.body)
+                    .font(.subheadline)
             }
         }
         .task {
-            viewModel.loadPost()
+            await viewModel.loadPost()
         }
     }
 }
 
-#Preview {
-    ContentView(viewModel: PostViewModel(postService: MockPostService()))
+#if DEBUG
+private struct PreviewPostService: PostServiceProtocol {
+    func fetchPosts() -> [Post] {
+        var posts: [Post] = []
+        let post1 = Post( id: 1, title: "Preview Title1", body: "Preview Body1")
+        let post2 = Post( id: 2, title: "Preview Title2", body: "Preview Body2")
+        posts.append(post1)
+        posts.append(post2)
+        return posts
+    }
 }
+
+#Preview {
+    ContentView(
+        viewModel: PostViewModel(postService: PreviewPostService()))
+}
+
+#endif
