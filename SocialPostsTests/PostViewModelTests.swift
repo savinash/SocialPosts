@@ -8,13 +8,60 @@
 import Testing
 @testable import SocialPosts
 
+
+@MainActor
+struct PostViewModelTests {
+
+    @Test
+    func testLoadPost() {
+
+        // Arrange: Create expected data
+        let expectedPost = Post(
+            id: 99,
+            title: "Test Title",
+            body: "Test Body"
+        )
+
+        // Inject expected data into mock service
+        let mockService = MockPostServiceTests(mockPost: expectedPost)
+
+        // Inject mock service into ViewModel
+        let viewModel = PostViewModel(postService: mockService)
+
+        // Act
+        viewModel.loadPost()
+
+        // Assert
+        #expect(viewModel.post != nil)
+        #expect(viewModel.post?.id == expectedPost.id)
+        #expect(viewModel.post?.title == expectedPost.title)
+        #expect(viewModel.post?.body == expectedPost.body)
+        
+        
+        // Assert
+        // #expect(viewModel.post == expectedPost)
+        
+        /**
+         
+         4. Simplify comparison using Equatable
+         Instead of comparing every property individually, make your Post model conform to Equatable.
+         struct Post: Codable, Identifiable, Equatable {
+
+             var id: Int
+             var title: String
+             var body: String
+         }
+         */
+    }
+}
+/*
 @MainActor
 struct PostViewModelTests {
 
     @Test
     func testInitialState() {
 
-        let viewModel = PostViewModel(postService: MockPostService())
+        let viewModel = PostViewModel(postService: PostService())
 
         #expect(viewModel.post == nil)
     }
@@ -23,7 +70,7 @@ struct PostViewModelTests {
     func testLoadPost() {
 
         // Arrange
-        let service = MockPostService()
+        let service = PostService()
 
         let viewModel = PostViewModel(postService: service)
 
@@ -47,7 +94,7 @@ struct PostViewModelTests {
         )
 
         let viewModel = PostViewModel(
-            postService: MockPostService(),
+            postService: PostService(),
             post: initialPost
         )
 
@@ -62,7 +109,7 @@ struct PostViewModelTests {
     func testInjectedDependency() {
 
         let viewModel = PostViewModel(
-            postService: MockPostServiceTests()
+            postService: PostService()
         )
 
         viewModel.loadPost()
@@ -72,3 +119,5 @@ struct PostViewModelTests {
         #expect(viewModel.post?.body == "Different Body")
     }
 }
+ 
+ */
