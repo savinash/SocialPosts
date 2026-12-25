@@ -17,7 +17,7 @@ struct PostViewModelTests {
 
         // Arrange: Create expected data
         let expectedPost = Post(
-            id: 99,
+            id: 991,
             title: "Test Title",
             body: "Test Body"
         )
@@ -32,14 +32,14 @@ struct PostViewModelTests {
         viewModel.loadPost()
 
         // Assert
-        #expect(viewModel.post != nil)
-        #expect(viewModel.post?.id == expectedPost.id)
-        #expect(viewModel.post?.title == expectedPost.title)
-        #expect(viewModel.post?.body == expectedPost.body)
+//        #expect(viewModel.post != nil)
+//        #expect(viewModel.post?.id == expectedPost.id)
+//        #expect(viewModel.post?.title == expectedPost.title)
+//        #expect(viewModel.post?.body == expectedPost.body)
         
         
         // Assert
-        // #expect(viewModel.post == expectedPost)
+         #expect(viewModel.post == expectedPost)
         
         /**
          
