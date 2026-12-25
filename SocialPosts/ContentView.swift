@@ -28,7 +28,7 @@ struct ContentView: View {
         }
     }
 }
-add 
+
 #if DEBUG
 private struct PreviewPostService: PostServiceProtocol {
 
