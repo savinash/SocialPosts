@@ -6,10 +6,20 @@
 //
 
 import Foundation
+import Combine
 
 struct PostService: PostServiceProtocol {
     
     static let shared = PostService()
+    
+    func makeRequest () {
+        
+    }
+    
+//    func get() -> [] {
+//        
+//    }
+    
     
     func fetchPosts() async throws -> [Post] {
     

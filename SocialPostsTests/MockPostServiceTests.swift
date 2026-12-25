@@ -10,10 +10,10 @@ import Testing
 
 struct MockPostServiceTests: PostServiceProtocol {
     
-    let mockPost: Post
+    let mockPost: [Post]
 
-        func fetchPost() -> Post {
-            return mockPost
-        }
+    func fetchPosts() async throws -> [Post] {
+        return mockPost
+    }
 }
 

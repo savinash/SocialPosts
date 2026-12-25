@@ -13,14 +13,14 @@ import Testing
 struct PostViewModelTests {
 
     @Test
-    func testLoadPost() {
+    func testLoadPost() async {
 
         // Arrange: Create expected data
-        let expectedPost = Post(
+        let expectedPost = [Post(
             id: 991,
             title: "Test Title",
             body: "Test Body"
-        )
+        )]
 
         // Inject expected data into mock service
         let mockService = MockPostServiceTests(mockPost: expectedPost)
@@ -29,7 +29,7 @@ struct PostViewModelTests {
         let viewModel = PostViewModel(postService: mockService)
 
         // Act
-        viewModel.loadPost()
+        await viewModel.loadPost()
 
         // Assert
 //        #expect(viewModel.post != nil)
@@ -39,7 +39,7 @@ struct PostViewModelTests {
         
         
         // Assert
-         #expect(viewModel.post == expectedPost)
+         #expect(viewModel.posts == expectedPost)
         
         /**
          
