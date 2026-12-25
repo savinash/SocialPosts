@@ -7,18 +7,21 @@
 
 import Foundation
 
-
+@MainActor
 @Observable
 class PostViewModel {
     private var postService: any PostServiceProtocol
-    private(set) var post: Post?
+    private(set) var posts: [Post] = []
 
-    init(postService: any PostServiceProtocol, post: Post? = nil) {
+    init(postService: any PostServiceProtocol) {
         self.postService = postService
-        self.post = post
     }
     
-    func loadPost() {
-        post = postService.fetchPost()
+    func loadPost() async {
+        do {
+            posts = try await postService.fetchPosts()
+        } catch {
+            print( error.localizedDescription)
+        }
     }
 }
