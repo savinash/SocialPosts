@@ -5,53 +5,51 @@
 //  Created by Vishakha Gaikwad on 24/12/2026.
 //
 
+import Foundation
 import Testing
+import Combine
 @testable import SocialPosts
 
 
 @MainActor
 struct PostViewModelTests {
-
+    
     @Test
-    func testLoadPost() {
-
-        // Arrange: Create expected data
-        let expectedPost = Post(
-            id: 991,
-            title: "Test Title",
-            body: "Test Body"
-        )
-
-        // Inject expected data into mock service
-        let mockService = MockPostServiceTests(mockPost: expectedPost)
-
-        // Inject mock service into ViewModel
+    func testFetchPostsSuccess() async throws {
+        
+        // Arrange
+        let expectedPosts = [Post(id: 991, title: "Test Title", body: "Test Body")]
+        let data = try JSONEncoder().encode(expectedPosts)
+        let mockService = MockPostServiceTests(result: .success(data))
         let viewModel = PostViewModel(postService: mockService)
-
+        
         // Act
-        viewModel.loadPost()
-
-        // Assert
-//        #expect(viewModel.post != nil)
-//        #expect(viewModel.post?.id == expectedPost.id)
-//        #expect(viewModel.post?.title == expectedPost.title)
-//        #expect(viewModel.post?.body == expectedPost.body)
-        
+        await viewModel.fetchPosts()
         
         // Assert
-         #expect(viewModel.post == expectedPost)
+        #expect(viewModel.posts == expectedPosts)
+        #expect(viewModel.isLoading == false)
+        #expect(viewModel.errorMessage == nil)
+        #expect(mockService.requestCallCount == 1)
+        #expect(mockService.requestedURL == APIEndpoint.posts)
+        #expect(mockService.requestedMethod == .get)
+    }
+    
+    @Test
+    func testFetchPostsFailure() async {
         
-        /**
-         
-         4. Simplify comparison using Equatable
-         Instead of comparing every property individually, make your Post model conform to Equatable.
-         struct Post: Codable, Identifiable, Equatable {
-
-             var id: Int
-             var title: String
-             var body: String
-         }
-         */
+        // Arrange
+        let error = URLError(.notConnectedToInternet)
+        let mockService = MockPostServiceTests(result: .failure(error))
+        let viewModel = PostViewModel(postService: mockService)
+        
+        // Act
+        await viewModel.fetchPosts()
+        
+        // Assert
+        #expect(viewModel.posts.isEmpty)
+        #expect(viewModel.isLoading == false)
+        #expect(viewModel.errorMessage == error.localizedDescription)
     }
 }
 /*

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Combine
 
 struct ContentView: View {
     
@@ -16,35 +17,56 @@ struct ContentView: View {
     }
     
     var body: some View {
-        List(viewModel.posts) { post in
-            VStack(alignment: .leading, spacing: 8) {
-                Text(post.title)
-                    .font(.headline)
-                Text(post.body)
-                    .font(.subheadline)
+        NavigationStack {
+            List(viewModel.posts) { post in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(post.title)
+                        .font(.headline)
+                    Text(post.body)
+                        .font(.subheadline)
+                }
             }
-        }
-        .task {
-            await viewModel.loadPost()
+            .overlay {
+                if viewModel.isLoading {
+                    ProgressView()
+                }
+            }
+            .task {
+                await viewModel.fetchPosts()
+            }
+            .navigationTitle("Posts")
         }
     }
 }
 
 #if DEBUG
 private struct PreviewPostService: PostServiceProtocol {
-    func fetchPosts() -> [Post] {
-        var posts: [Post] = []
-        let post1 = Post( id: 1, title: "Preview Title1", body: "Preview Body1")
-        let post2 = Post( id: 2, title: "Preview Title2", body: "Preview Body2")
-        posts.append(post1)
-        posts.append(post2)
-        return posts
+    func request<T>(url: String, method: HTTPMethod, body: Data?) async throws -> T where T : Decodable {
+        let posts = [Post(id: 991, title: "Test Title 1", body: "Test Body 1"),
+                     Post(id: 992, title: "Test Title 2", body: "Test Body 2")]
+        let data = try JSONEncoder().encode(posts)
+        return try JSONDecoder().decode(T.self, from: data)
     }
 }
 
 #Preview {
     ContentView(
+//        viewModel: PostViewModel(postService: PostService()))
         viewModel: PostViewModel(postService: PreviewPostService()))
 }
 
 #endif
+
+/**
+ Is the simplified approach suitable for a senior iOS interview?
+ Absolutely. You can explain your architectural decision like this:
+ I implemented a generic networking service with a single protocol requirement and protocol extensions for HTTP operations. The ViewModel receives the networking dependency through initializer injection, allowing production, preview and test implementations to be substituted.
+
+ I deliberately avoided introducing feature-specific service layers because the current application does not require additional business logic or data orchestration. Those layers can be introduced when the application grows.
+
+ This demonstrates SOLID principles alongside KISS and YAGNI, rather than introducing abstractions simply to demonstrate design patterns.
+
+ For your SocialPosts assignment, I recommend the simplified architecture using one generic service, one protocol, protocol extensions and async/await.
+
+ The trade-off is that your ViewModel now knows about endpoints and HTTP operations. That is acceptable for an application of this size. The examples have not been compiled against your project's specific Swift 6 concurrency settings, so actor-isolation adjustments may be needed depending on your Xcode configuration.
+ */
