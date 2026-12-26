@@ -10,39 +10,32 @@ import Combine
 
 struct PostService: PostServiceProtocol {
     
-    static let shared = PostService()
+    private let session: URLSession
     
-    func makeRequest () {
-        
+    init(session: URLSession = .shared) {
+        self.session = session
     }
     
-//    func get() -> [] {
-//        
-//    }
-    
-    
-    func fetchPosts() async throws -> [Post] {
-    
-        guard let url = URL(string: APIEndpoint.allPostsURL) else {
+    func request<T: Decodable>( url: String, method: HTTPMethod, body: Data?) async throws -> T {
+        guard let url = URL(string: url) else {
             throw URLError(.badURL)
         }
         
         var request = URLRequest(url: url)
-        request.httpMethod = "GET"
+        request.httpMethod = method.rawValue
+        request.httpBody = body
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         
-        let (data, response) = try await URLSession.shared.data(for: request)
+        if body != nil {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+        
+        let (data, response) = try await session.data(for: request)
         
         guard let response = response as? HTTPURLResponse,
               (200...299).contains(response.statusCode) else {
             throw URLError(.badServerResponse)
         }
-        
-        let posts = try JSONDecoder().decode([Post].self, from: data)
-        
-//        var posts: [Post] = []
-//        let post1 = Post( id: 1, title: "Preview Title", body: "Preview Body")
-//        posts.append(post1)
-        return posts
+        return try JSONDecoder().decode(T.self, from: data)
     }
 }

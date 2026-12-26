@@ -7,14 +7,13 @@
 
 import Foundation
 
-struct APIEndpoint {
+enum APIEndpoint {
     static let baseURL = "https://jsonplaceholder.typicode.com"
+    static let posts = "\(baseURL)/posts"
+    static let users = "\(baseURL)/users"
+    static let comments = "\(baseURL)/comments"
     
-    static var allPostsURL: String {
-        "\(baseURL)/posts"
-    }
-    
-    static func addPost(id: Int) -> String {
-        "\(baseURL)/posts/\(id)"
+    static func post(id: Int) -> String {
+        "\(posts)/\(id)"
     }
 }
