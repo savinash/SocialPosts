@@ -11,6 +11,8 @@ import Combine
 struct ContentView: View {
     
     @State private var viewModel: PostViewModel
+    @State private var showSettingsView = false
+    @AppStorage("isDarkMode") private var isDarkMode = false
     
     init(viewModel: PostViewModel) {
         self.viewModel = viewModel
@@ -74,7 +76,19 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("Posts")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Settings", systemImage: "gear") {
+                        showSettingsView = true
+                    }
+                }
+            }
+            .sheet(isPresented: $showSettingsView) {
+                SettingsView()
+            }
         }
+        // For global mananagement for dark/light mode see .onChange in SocialPostApp file
+        // .preferredColorScheme(isDarkMode ? .dark : .light)
     }
 }
 
