@@ -18,21 +18,60 @@ struct ContentView: View {
     
     var body: some View {
         NavigationStack {
-            List(viewModel.posts) { post in
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(post.title)
-                        .font(.headline)
-                    Text(post.body)
-                        .font(.subheadline)
+            List {
+                ForEach(viewModel.posts) { post in
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(post.title)
+                            .font(.headline)
+                        Text(post.body)
+                            .font(.subheadline)
+                    }
+                    .onAppear {
+                        Task {
+                            await viewModel.loadMoreIfNeeded(currentPost: post)
+                        }
+                    }
+                }
+                
+                // Pagination loading indicator
+                if viewModel.isLoading && !viewModel.posts.isEmpty {
+                    HStack {
+                        Spacer()
+                        ProgressView()
+                            .padding()
+                        Spacer()
+                    }
+                    .listRowSeparator(.hidden)
+                }
+                
+                // Error and retry
+                if let error = viewModel.errorMessage {
+                    VStack(spacing: 12) {
+                        Text(error)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Button("Retry") {
+                            Task {
+                                await viewModel.fetchPosts()
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding()
                 }
             }
+            
+            // Initial loading indicator
             .overlay {
-                if viewModel.isLoading {
-                    ProgressView()
+                if viewModel.isLoading && viewModel.posts.isEmpty {
+                    ProgressView("Loading posts...")
                 }
             }
+            
             .task {
-                await viewModel.fetchPosts()
+                if viewModel.posts.isEmpty {
+                    await viewModel.fetchPosts()
+                }
             }
             .navigationTitle("Posts")
         }
