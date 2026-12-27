@@ -26,12 +26,15 @@ struct PostViewModelTests {
         // Act
         await viewModel.fetchPosts()
         
+        
+        let expectedURL = try APIEndpoint.paginatedPosts(page: 1, limit: 20)
         // Assert
         #expect(viewModel.posts == expectedPosts)
         #expect(viewModel.isLoading == false)
         #expect(viewModel.errorMessage == nil)
         #expect(mockService.requestCallCount == 1)
-        #expect(mockService.requestedURL == APIEndpoint.posts)
+        #expect(mockService.requestedURL == expectedURL)
+//        #expect(mockService.requestedURL == APIEndpoint.posts) // before pagination
         #expect(mockService.requestedMethod == .get)
     }
     
