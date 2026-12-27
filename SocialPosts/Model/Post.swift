@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Post: Codable, Identifiable, Equatable { // Equatable - See description below
+struct Post: Codable, Identifiable, Equatable, Hashable { // Equatable - See description below // Hashable - when i tried NavigationLink(value: post) { Xcode started giving errors. so need to add Hashable protocol here
     var id: Int
     var title: String
     var body: String

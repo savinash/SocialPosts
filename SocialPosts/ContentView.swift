@@ -22,11 +22,13 @@ struct ContentView: View {
         NavigationStack {
             List {
                 ForEach(viewModel.posts) { post in
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(post.title)
-                            .font(.headline)
-                        Text(post.body)
-                            .font(.subheadline)
+                    NavigationLink(value: post) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(post.title)
+                                .font(.headline)
+                            Text(post.body)
+                                .font(.subheadline)
+                        }
                     }
                     .onAppear {
                         Task {
@@ -62,6 +64,9 @@ struct ContentView: View {
                     .padding()
                 }
             }
+            .navigationDestination(for: Post.self, destination: { post in
+                PostDetailView(post: post)
+            })
             
             // Initial loading indicator
             .overlay {
