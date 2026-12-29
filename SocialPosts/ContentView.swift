@@ -65,7 +65,7 @@ struct ContentView: View {
                 }
             }
             .navigationDestination(for: Post.self, destination: { post in
-                PostDetailView(post: post)
+                PostDetailView(viewModel: PostDetailViewModel( post: post, postService: PostService()))
             })
             
             // Initial loading indicator
