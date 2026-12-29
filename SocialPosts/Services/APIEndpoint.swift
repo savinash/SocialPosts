@@ -11,10 +11,17 @@ enum APIEndpoint {
     static let baseURL = "https://jsonplaceholder.typicode.com"
     static let posts = "\(baseURL)/posts"
     static let users = "\(baseURL)/users"
-    static let comments = "\(baseURL)/comments"
     
     static func post(id: Int) -> String {
         "\(posts)/\(id)"
+    }
+    
+    static func comments(postId: Int) -> String {
+        "\(posts)/\(postId)/comments"
+    }
+
+    static func user(id: Int) -> String {
+        "\(users)/\(id)"
     }
     
     // MARK: - Pagination
