@@ -198,13 +198,14 @@ struct PostDetailView: View {
     }
 }
 
-#if DEBUG
-extension Post {
-    static let sample = Post(id: 991, title: "Test Title 1", body: "Test Body 1")
-    static let sampleList = [sample, Post(id: 992, title: "Test Title 2", body: "Test Body 2")]
-}
-#endif
-
 #Preview {
-    PostDetailView(viewModel: PostDetailViewModel(post: Post.sample, postService: PostService()))
+    //    PostDetailView(viewModel: PostDetailViewModel(post: Post.sample, postService: PostService()))
+    let posts: [Post] = (try? JSONLoader.load("posts")) ?? []
+    NavigationStack {
+        if let post = posts.first {
+            PostDetailView(viewModel: PostDetailViewModel(post: post, postService: PreviewPostService()))
+        } else {
+            Text("Unable to load preview data")
+        }
+    }
 }

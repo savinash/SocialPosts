@@ -98,15 +98,6 @@ struct ContentView: View {
 }
 
 #if DEBUG
-private struct PreviewPostService: PostServiceProtocol {
-    func request<T>(url: String, method: HTTPMethod, body: Data?) async throws -> T where T : Decodable {
-        let posts = [Post(id: 991, title: "Test Title 1", body: "Test Body 1"),
-                     Post(id: 992, title: "Test Title 2", body: "Test Body 2")]
-        let data = try JSONEncoder().encode(posts)
-        return try JSONDecoder().decode(T.self, from: data)
-    }
-}
-
 #Preview {
     ContentView(
 //        viewModel: PostViewModel(postService: PostService()))
