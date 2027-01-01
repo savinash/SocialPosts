@@ -10,9 +10,29 @@ import SwiftUI
 @main
 struct SocialPostsApp: App {
     @AppStorage("isDarkMode") private var isDarkMode = false
+    @State private var showSplash = true
     var body: some Scene {
         WindowGroup {
-            ContentView(viewModel: PostViewModel(postService: PostService()))
+            Group {
+                if showSplash {
+                    SplashView()
+                } else {
+                    ContentView(viewModel: PostViewModel(postService: PostService()))
+                }
+            }
+            .task {
+                do {
+                    try await Task.sleep(for: .seconds(1.5))
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        showSplash = false
+                    }
+                } catch is CancellationError {
+                    // Task was cancelled
+                } catch {
+                    showSplash = false
+                }
+            }
+            // ContentView(viewModel: PostViewModel(postService: PostService()))
             // ContentView(postService: PostService())
         }
         .onChange(of: isDarkMode) { _, newValue in
